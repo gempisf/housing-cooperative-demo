@@ -1,0 +1,187 @@
+:root {
+  --micro: 150ms;
+  --component: 230ms;
+  --route: 300ms;
+  --reveal: 420ms;
+  --stagger: 38ms;
+  --settle: cubic-bezier(0.22, 0.72, 0.18, 1);
+  --ease-out: cubic-bezier(0.25, 0.6, 0.35, 1);
+  --exit: cubic-bezier(0.4, 0, 1, 1);
+  --inline-step: 3px;
+}
+
+:root[dir='rtl'] {
+  --inline-step: -3px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: var(--start-opacity, 0.7);
+    translate: 0 var(--rise, 6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes withdraw {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes expose {
+  from {
+    opacity: 0.78;
+  }
+}
+@keyframes measure {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: -13px;
+  height: 3px;
+  background: theme(colors.brand.700);
+  border-radius: 2px;
+  transform: scaleX(0);
+}
+.nav-link[aria-current]::after {
+  transform: scaleX(1);
+}
+.nav-link::after,
+.progress-fill {
+  transform-origin: left;
+}
+[dir='rtl'] .nav-link::after,
+[dir='rtl'] .progress-fill {
+  transform-origin: right;
+}
+
+.disclosure {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.disclosure > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.disclosure[aria-hidden='true'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.mobile-panel[aria-hidden='true'] {
+  pointer-events: none;
+}
+.results {
+  display: flow-root;
+  min-height: min(21rem, 42vh);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: arrive var(--route) var(--settle);
+  }
+  .page.leaving {
+    animation: none;
+    opacity: 0.86;
+    transition: opacity var(--micro) var(--exit);
+  }
+
+  /* No pre-hidden content or ongoing scroll handlers. Stagger only adjacent cards. */
+  .revealed:not([role='progressbar']) {
+    --rise: 12px;
+    --start-opacity: 0.62;
+    animation: arrive var(--reveal) var(--settle) backwards;
+  }
+  @media (min-width: 640px) {
+    .listing.revealed:nth-child(3n + 2) {
+      animation-delay: var(--stagger);
+    }
+    .listing.revealed:nth-child(3n) {
+      animation-delay: calc(2 * var(--stagger));
+    }
+  }
+  .image-ready {
+    animation: expose var(--component) var(--ease-out);
+  }
+  .progress-fill {
+    transition: transform var(--reveal) var(--settle);
+  }
+  .revealed > .progress-fill {
+    animation: measure var(--reveal) var(--settle);
+  }
+  .results,
+  [role='alert'],
+  main [role='status']:not([data-loading]) {
+    --rise: 4px;
+    animation: arrive var(--component) var(--settle);
+  }
+  .nav-link::after,
+  .forward-arrow {
+    transition: transform var(--component) var(--settle);
+  }
+  .mobile-panel {
+    --rise: -8px;
+    --start-opacity: 0.3;
+    animation: arrive var(--component) var(--settle);
+  }
+  .mobile-panel[aria-hidden='true'] {
+    animation: withdraw var(--micro) var(--exit) forwards;
+  }
+  .disclosure {
+    transition:
+      grid-template-rows var(--component) var(--ease-out),
+      opacity var(--micro) ease;
+  }
+  input,
+  textarea,
+  select,
+  button,
+  .action,
+  .listing {
+    transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+    transition-duration: var(--micro);
+    transition-timing-function: var(--ease-out);
+  }
+  .listing {
+    transition-duration: var(--component);
+  }
+  .listing-image {
+    transition: transform var(--reveal) var(--settle);
+  }
+  .action:not(:disabled):active,
+  button:enabled:active {
+    transform: translateY(1px) scale(0.99);
+  }
+  .listing:active {
+    transform: translateY(1px);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:not([aria-current]):hover::after {
+      transform: scaleX(0.45);
+      opacity: 0.4;
+    }
+    .action:not(:disabled):hover:not(:active) {
+      transform: translateY(-1px);
+    }
+    .listing:hover:not(:active) {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgb(15 49 35 / 8%);
+    }
+    .listing:hover .listing-image {
+      transform: scale(1.025);
+    }
+    :is(.action, .listing):hover .forward-arrow {
+      transform: translateX(var(--inline-step));
+    }
+  }
+}

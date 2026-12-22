@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-[16px] leading-relaxed text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-bold leading-snug text-brand-950;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .arch {
+    border-start-start-radius: 999px;
+    border-start-end-radius: 999px;
+  }
+}
+@layer base {
+  body {
+    overflow-wrap: anywhere;
+  }
+  button,
+  select {
+    min-height: 44px;
+  }
+  input:not([type='checkbox']),
+  textarea,
+  select {
+    font-size: 1rem;
+    min-width: 0;
+  }
+  :focus-visible {
+    outline: 3px solid #956119;
+    outline-offset: 3px;
+  }
+  :root {
+    scroll-padding-block: 1rem;
+  }
+}
+article:focus-within {
+  outline: 2px solid #235541;
+  outline-offset: 3px;
+}
+
+/* Keep the footer below the fold until the lazy route and its data are ready. */
+main:has([data-loading]) {
+  min-height: 100vh;
+}
